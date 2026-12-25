@@ -1,123 +1,140 @@
 ---
 layout: default
-title: D810G — Ghidra Deobfuscation Framework
+title: D810G — Industrial-Grade Ghidra Deobfuscation Framework & Z3 CLI
 ---
 
-**English** | [中文](cn/)
+**English** | [简体中文](cn/) · [GitHub Repository](https://github.com/overkazaf/D810G)
 
 # D810G
 
-**The most comprehensive open-source deobfuscation toolkit for Ghidra.**
+**Industrial-Grade Deobfuscation Framework for Ghidra 11.x & Standalone Z3/Unicorn CLI Engine.**
 
-D810G brings IDA Pro D-810 level deobfuscation to the Ghidra ecosystem — control flow deflattening, MBA simplification, opaque predicate elimination, string decryption, VM devirtualization, and more.
+![Tests](https://img.shields.io/badge/Tests-398_Passing-10b981?style=flat-square)
+![MBA Rules](https://img.shields.io/badge/MBA_Rules-96_Z3_Verified-22d3ee?style=flat-square)
+![Ghidra](https://img.shields.io/badge/Ghidra-11.x_Plugin_%2B_Analyzer-bf360c?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?style=flat-square)
+![Arch](https://img.shields.io/badge/Arch-x86__64_%7C_ARM64_%7C_ARM32-f59e0b?style=flat-square)
+![License](https://img.shields.io/badge/License-Apache_2.0-8b5cf6?style=flat-square)
 
-## Why D810G?
+D810G brings IDA Pro D-810 level structural and algebraic deobfuscation — plus **Tigress VM devirtualization** and a **standalone zero-Ghidra CLI** — to the open-source Ghidra reverse-engineering platform.
 
-| Feature | IDA D-810 | Ghidra (without D810G) | D810G |
-|---------|-----------|----------------------|-------|
-| Control Flow Deflattening | ✅ | ❌ | ✅ OLLVM + Tigress |
-| MBA Simplification | ✅ 200+ rules | ❌ | ✅ 60 rules (extensible) |
-| Opaque Predicate Elimination | ✅ | ❌ | ✅ Standard + Advanced |
-| Bogus Control Flow | ✅ | ❌ | ✅ |
-| Dead Code Elimination | ✅ | ❌ | ✅ |
-| String Decryption | ✅ | ❌ | ✅ XOR/RC4/Substitution |
-| VM Devirtualization | ❌ | ❌ | ✅ |
-| Multi-pass Pipeline | ✅ | ❌ | ✅ |
-| Standalone CLI | ❌ | N/A | ✅ |
-| Free & Open Source | ❌ ($2,700+) | ✅ | ✅ |
+<p align="center">
+  <img src="assets/mockups/ghidra_comparison.svg" alt="Before and After D810G Deobfuscation in Ghidra" width="1000">
+</p>
 
-## Quick Demo
+---
 
-### MBA Simplification
+## Open-Source Benchmark Matrix
 
-```
-$ d810g cli simplify --deep "((x | y) - (x & y)) ^ ((x | y) - (x & y))"
+| Capability | **D810G** | IDA `D-810` / `D-810-ng` | Mandiant `capa` / `OALabs` | Stock Ghidra 11.x |
+| :--- | :--- | :--- | :--- | :--- |
+| **Control Flow Deflattening** | ✅ **OLLVM + Tigress (Unicorn + Keystone)** | ✅ OLLVM microcode | ⚠️ Detection rules only | ❌ |
+| **MBA Simplification** | ✅ **96 rules (6 packs) + Deep Fixpoint + Z3 Proof** | ✅ 200+ microcode rules | ❌ | ❌ |
+| **Opaque Predicates** | ✅ **Z3 BitVec SAT + Number Theory / Int Fallback** | ✅ Microcode rules | ⚠️ Detection / single scripts | ❌ |
+| **Bogus Control Flow (BCF)** | ✅ **Automated fake branch stripping** | ✅ | ❌ | ❌ |
+| **Dead Code Elimination** | ✅ **BFS reachability + NOP patch (`x86_64`/`ARM64`/`ARM32`)** | ✅ Hex-Rays optimizer | ❌ | ⚠️ Partial IR |
+| **String Decryption** | ✅ **XOR, multi-byte/index XOR, RC4, ROT-N, Table** | ⚠️ Custom hooks | ✅ `FLOSS` / family scripts | ❌ |
+| **VM Devirtualization** | ✅ **Tigress VM dispatcher, handler classify & trace** | ❌ | ⚠️ Manual scripts | ❌ |
+| **Multi-Pass Pipeline** | ✅ **7-pass auto-chaining fixpoint orchestrator** | ✅ | ❌ | ❌ |
+| **Standalone CLI & REPL** | ✅ **`simplify`, `opaque`, `rules`, `batch`, `interactive`, `pipeline`** | ❌ Coupled to IDA | ✅ `capa` triage CLI | ❌ |
+| **Free & Open Source** | ✅ **Apache 2.0 ($0)** | ❌ Requires IDA + Hex-Rays ($2,700+) | ✅ Apache 2.0 / MIT | ✅ Apache 2.0 |
 
+---
+
+## Quick Demo (No Ghidra Required)
+
+### 1. Multi-Pass Deep MBA Simplification (`--deep`)
+
+```console
+$ PYTHONPATH=python python -m d810g_engine cli simplify --deep "((x | y) - (x & y)) ^ ((x | y) - (x & y))"
   ((x | y) - (x & y)) ^ ((x | y) - (x & y))
-  → ((x ^ y) ^ ((x | y) - (x & y)))  (step 1, mba_xor_1)
-  → ((x ^ y) ^ (x ^ y))              (step 2, mba_xor_1)
-  → 0                                 (step 3, mba_zero_1)
+  -> ((x ^ y) ^ ((x | y) - (x & y)))  (step 1, mba_xor_1)
+  -> ((x ^ y) ^ (x ^ y))              (step 2, mba_xor_1)
+  -> 0                                (step 3, mba_zero_1)
   Final: Z3 verified equivalent
+  Iterations: 3, fixpoint: True
 ```
 
 <p align="center">
-  <img src="assets/recordings/mba.svg" alt="MBA Simplification Demo" width="800">
+  <img src="assets/recordings/deep_mba.svg" alt="Deep MBA Simplification Demo" width="820">
 </p>
 
-### Opaque Predicate Detection
+### 2. Opaque Predicate Classification
 
-```
-$ d810g cli opaque "x == x"
-  → ALWAYS TRUE  — opaque, can be eliminated
+```console
+$ PYTHONPATH=python python -m d810g_engine cli opaque "x == x"
+  -> ALWAYS TRUE  -- opaque, can be eliminated
 
-$ d810g cli opaque "(x & 1) == 2"
-  → ALWAYS FALSE — opaque, can be eliminated
+$ PYTHONPATH=python python -m d810g_engine cli opaque "(x & 1) == 2" --bits 64
+  -> ALWAYS FALSE -- opaque, can be eliminated
 
-$ d810g cli opaque "x > 5"
-  → DYNAMIC      — real condition, keep as-is
+$ PYTHONPATH=python python -m d810g_engine cli opaque "x > 5"
+  -> DYNAMIC      -- real condition, keep as-is
 ```
 
 <p align="center">
-  <img src="assets/recordings/opaque.svg" alt="Opaque Predicate Demo" width="800">
+  <img src="assets/recordings/opaque.svg" alt="Opaque Predicate Demo" width="820">
 </p>
 
-## Architecture
+---
+
+## Hybrid Architecture & 7-Pass Fixpoint Pipeline
 
 ![Architecture](assets/architecture.svg)
 
-### Deobfuscation Pipeline
+### 7-Pass Deobfuscation Pipeline (`deflat_ollvm → deflat_tigress → bcf → opaque → mba → dce → strings`)
 
 ![Pipeline](assets/pipeline.svg)
 
-### MBA Simplification
+### MBA Simplification & Z3 Equivalence Proof Flow
 
 ![MBA Flow](assets/mba-flow.svg)
 
-## Get Started
+---
+
+## Get Started in 60 Seconds
 
 ```bash
 git clone https://github.com/overkazaf/D810G.git
 cd D810G
 python3 -m venv .venv && source .venv/bin/activate
-pip install z3-solver unicorn keystone-engine capstone
+pip install -r requirements.txt
+
+# Standalone CLI commands
 PYTHONPATH=python python -m d810g_engine cli simplify "(x | y) - (x & y)"
-```
+PYTHONPATH=python python -m d810g_engine cli rules --verify
+PYTHONPATH=python python -m d810g_engine cli interactive
 
-[Full Documentation →](https://github.com/overkazaf/D810G#readme)
-
-## Modules
-
-- [Control Flow Deflattening](modules/deflattening)
-- [MBA Simplification](modules/mba)
-- [Opaque Predicates](modules/opaque)
-- [String Decryption](modules/strings)
-- [VM Devirtualization](modules/virtualization)
-- [Pipeline](modules/pipeline)
-
-## Demo Scripts
-
-D810G includes 8 interactive demos — run them all with one command:
-
-```bash
+# Run all 8 interactive module demos
 PYTHONPATH=python python demo/demo_all.py
 ```
 
-| Demo | Description |
-|------|-------------|
-| `demo_mba.py` | MBA simplification — 7 examples with Z3 proof table |
-| `demo_deep_mba.py` | Multi-pass iterative simplification with step-by-step chain |
-| `demo_opaque.py` | Opaque predicate detection — always_true / always_false / dynamic |
-| `demo_bcf.py` | Bogus control flow — 3-layer BCF removal with ASCII diagrams |
-| `demo_deflat.py` | Control flow deflattening — OLLVM state machine detection |
-| `demo_strings.py` | String decryption — XOR, RC4, multi-byte XOR, ROT-N |
-| `demo_vm.py` | VM devirtualization — handler table + Fibonacci pseudocode |
-| `demo_pipeline.py` | Full 6-pass pipeline with fixpoint iteration |
+---
 
-## Stats
+## Deep-Dive Module Documentation
 
-- **201** tests
-- **60** MBA rules
-- **25** commits
-- **3** architectures (x86_64, ARM64, ARM32)
-- **6** deobfuscation passes
-- **4** string decryption methods
+- **[Control Flow Deflattening](modules/deflattening)** — OLLVM switch state-machine & Tigress indirect-jump / if-chain recovery via Unicorn + Keystone
+- **[MBA Simplification](modules/mba)** — 96 rules across 6 packs (`basic`, `hackers_delight`, `ollvm`, `constant_folding`, `advanced`, `chains`) + Z3 equivalence verification
+- **[Opaque Predicates & BCF](modules/opaque)** — Bitvector SAT + advanced integer/number-theory invariants + bogus branch stripping
+- **[String Decryption](modules/strings)** — Automated single/multi-byte/index XOR, RC4 brute-force, ROT-N & lookup-table recovery
+- **[VM Devirtualization](modules/virtualization)** — Tigress VM dispatcher detection, handler semantic classification & bytecode trace lifting
+- **[7-Pass Fixpoint Pipeline](modules/pipeline)** — Multi-pass CFG state mutation until zero new patches remain
+- **[Step-by-Step Tutorial](tutorial)** — Hands-on walkthrough from standalone CLI to Ghidra 11.x Extension & `analyzeHeadless`
+
+---
+
+## Verified Project Metrics
+
+- **398** automated pytest unit & binary integration tests (Python 3.11 / 3.12 / 3.13 CI + Ghidra 11.3 Java 17 build)
+- **96** Z3-verified MBA simplification rules across **6** modular JSON packs
+- **7** chained deobfuscation passes with automatic fixpoint convergence
+- **8** runnable interactive demo scripts (`demo/demo_*.py`)
+- **3** binary patching target architectures (`x86_64`, `ARM64`, `ARM32`)
+
+---
+
+## Related Ecosystem
+
+- **[unpack](https://github.com/overkazaf/unpack)** — Commercial-grade Android APK unpacker (30 packers, Memory / Frida / eBPF engines, 10-step DEX repair & Web Studio)
+- **[qwen4-distill-frida17](https://github.com/overkazaf/qwen4-distill-frida17)** — Distilling `.so` Static Contract Analysis + Frida 17 Dynamic Observability from `GLM-5.4` (754B) to `Qwen4-35B-A3B`
+- **[cap](https://github.com/overkazaf/cap)** · **[re-agent](https://github.com/overkazaf/re-agent)** · **[Ponce4Ghidra](https://github.com/overkazaf/Ponce4Ghidra)** · **[Structor4Ghidra](https://github.com/overkazaf/Structor4Ghidra)** · **[VulnHunter4Ghidra](https://github.com/overkazaf/VulnHunter4Ghidra)** · **[FuzzGen4Ghidra](https://github.com/overkazaf/FuzzGen4Ghidra)**

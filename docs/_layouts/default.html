@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+{% assign is_cn = false %}
+{% if page.url contains '/cn/' %}
+  {% assign is_cn = true %}
+{% endif %}
+<html lang="{% if is_cn %}zh-CN{% else %}en{% endif %}" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ page.title | default: site.title }}</title>
+  {% seo title=false %}
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2322d3ee' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='16 18 22 12 16 6'/%3E%3Cpolyline points='8 6 2 12 8 18'/%3E%3C/svg%3E">
+  <style>
+    :root, html[data-theme="dark"] {
+      --bg: #050a14;
+      --bg-elevated: #0b1324;
+      --bg-card: rgba(15, 23, 42, 0.78);
+      --bg-code: #080f1e;
+      --bg-nav: rgba(5, 10, 20, 0.86);
+      --bg-pill: rgba(30, 41, 59, 0.72);
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f1f5f9;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --cyan-border: rgba(34, 211, 238, 0.34);
+      --emerald: #34d399;
+      --amber: #fbbf24;
+      --violet: #a78bfa;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+    }
+    html[data-theme="light"] {
+      --bg: #f8fafc;
+      --bg-elevated: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-code: #0f172a;
+      --bg-nav: rgba(248, 250, 252, 0.9);
+      --bg-pill: #e2e8f0;
+      --border: #cbd5e1;
+      --border-strong: #94a3b8;
+      --text: #0f172a;
+      --text-dim: #475569;
+      --text-muted: #64748b;
+      --cyan: #0891b2;
+      --cyan-soft: rgba(8, 145, 178, 0.1);
+      --cyan-border: rgba(8, 145, 178, 0.28);
+      --emerald: #059669;
+      --amber: #d97706;
+      --violet: #7c3aed;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(34, 211, 238, 0.10), transparent 60%),
+        radial-gradient(800px 380px at 85% 0%, rgba(167, 139, 250, 0.09), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    code, pre {
+      font-family: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Navbar */
+    .site-nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: var(--bg-nav);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 0.72rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.02rem;
+      text-decoration: none !important;
+    }
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--cyan-soft);
+      border: 1px solid var(--cyan-border);
+      color: var(--cyan);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, monospace;
+      font-size: 0.82rem;
+    }
+    .brand span.accent { color: var(--cyan); }
+    .brand-pill {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 999px;
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      color: var(--text-dim);
+      font-size: 0.84rem;
+      font-weight: 500;
+      padding: 0.36rem 0.65rem;
+      border-radius: 7px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+    .nav-links a:hover {
+      color: var(--text);
+      background: var(--bg-pill);
+    }
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 0.34rem 0.68rem;
+      border-radius: 7px;
+      cursor: pointer;
+      text-decoration: none !important;
+      transition: border-color 0.15s ease;
+    }
+    .ctrl-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+    .ctrl-btn.primary {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+      color: var(--cyan);
+    }
+
+    /* Main Content */
+    .main-wrap {
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.2rem 1.25rem 3.5rem;
+      flex: 1;
+    }
+    .markdown-body h1 {
+      font-size: clamp(1.9rem, 3.5vw, 2.6rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin: 0.4rem 0 0.9rem;
+    }
+    .markdown-body h2 {
+      font-size: 1.42rem;
+      margin-top: 2.4rem;
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.45rem;
+      border-bottom: 1px solid var(--border);
+      letter-spacing: -0.01em;
+    }
+    .markdown-body h3 {
+      font-size: 1.12rem;
+      margin-top: 1.6rem;
+      margin-bottom: 0.55rem;
+      color: var(--text);
+    }
+    .markdown-body p, .markdown-body li {
+      color: var(--text-dim);
+      font-size: 0.97rem;
+    }
+    .markdown-body strong { color: var(--text); }
+    .markdown-body hr {
+      border: 0;
+      border-top: 1px solid var(--border);
+      margin: 2rem 0;
+    }
+    .markdown-body code {
+      background: var(--bg-pill);
+      border: 1px solid var(--border);
+      color: var(--cyan);
+      padding: 0.12rem 0.38rem;
+      border-radius: 5px;
+      font-size: 0.86em;
+    }
+    .code-wrap {
+      position: relative;
+      margin: 1rem 0 1.35rem;
+    }
+    .markdown-body pre {
+      background: var(--bg-code);
+      color: #e2e8f0;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1.15rem;
+      overflow-x: auto;
+      font-size: 0.85rem;
+      line-height: 1.6;
+      box-shadow: var(--shadow);
+      margin: 0;
+    }
+    .markdown-body pre code {
+      background: transparent;
+      border: 0;
+      color: inherit;
+      padding: 0;
+      font-size: inherit;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.6rem;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid #334155;
+      color: #cbd5e1;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: #22d3ee; color: #22d3ee; }
+
+    /* Tables */
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1rem 0 1.5rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg-card);
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.89rem;
+    }
+    .markdown-body th, .markdown-body td {
+      padding: 0.68rem 0.9rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    .markdown-body th {
+      background: var(--bg-elevated);
+      color: var(--text);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .markdown-body td { color: var(--text-dim); }
+    .markdown-body tr:last-child td { border-bottom: none; }
+    .markdown-body img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070d1b;
+    }
+    /* Unframe inline shield badges */
+    .markdown-body img[src*="shields.io"] {
+      border: none;
+      border-radius: 4px;
+      background: transparent;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 1.6rem 1.25rem;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+    .footer-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-nav">
+    <div class="nav-inner">
+      <a class="brand" href="{{ site.baseurl }}/{% if is_cn %}cn/{% endif %}">
+        <span class="brand-icon">&lt;/&gt;</span>
+        <span>D810<span class="accent">G</span></span>
+        <span class="brand-pill">Ghidra 11.x + Z3 CLI</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        {% if is_cn %}
+          <a href="{{ site.baseurl }}/cn/">首页</a>
+          <a href="{{ site.baseurl }}/cn/modules/deflattening">平坦化还原</a>
+          <a href="{{ site.baseurl }}/cn/modules/mba">MBA 化简 (96)</a>
+          <a href="{{ site.baseurl }}/cn/modules/opaque">不透明谓词</a>
+          <a href="{{ site.baseurl }}/cn/modules/strings">字符串解密</a>
+          <a href="{{ site.baseurl }}/cn/modules/virtualization">VM 反虚拟化</a>
+          <a href="{{ site.baseurl }}/cn/modules/pipeline">7 趟流水线</a>
+          <a href="{{ site.baseurl }}/cn/tutorial">实战教程</a>
+        {% else %}
+          <a href="{{ site.baseurl }}/">Overview</a>
+          <a href="{{ site.baseurl }}/modules/deflattening">Deflattening</a>
+          <a href="{{ site.baseurl }}/modules/mba">MBA (96)</a>
+          <a href="{{ site.baseurl }}/modules/opaque">Opaque</a>
+          <a href="{{ site.baseurl }}/modules/strings">Strings</a>
+          <a href="{{ site.baseurl }}/modules/virtualization">VM Devirt</a>
+          <a href="{{ site.baseurl }}/modules/pipeline">7-Pass Pipeline</a>
+          <a href="{{ site.baseurl }}/tutorial">Tutorial</a>
+        {% endif %}
+      </nav>
+      <div class="nav-controls">
+        {% if is_cn %}
+          <a class="ctrl-btn primary" id="langSwitchBtn" href="{{ site.baseurl }}/">EN</a>
+        {% else %}
+          <a class="ctrl-btn primary" id="langSwitchBtn" href="{{ site.baseurl }}/cn/">简体中文</a>
+        {% endif %}
+        <button type="button" class="ctrl-btn" id="themeToggleBtn" aria-label="Toggle theme">☀ Light</button>
+        <a class="ctrl-btn" href="https://github.com/overkazaf/D810G" target="_blank" rel="noopener">GitHub ★</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <article class="markdown-body">
+      {{ content }}
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>D810G</strong> · Apache-2.0 License · Ghidra 11.x Deobfuscation Framework &amp; Standalone Z3/Unicorn CLI
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/overkazaf/D810G" target="_blank" rel="noopener">D810G</a>
+        <a href="https://github.com/overkazaf/unpack" target="_blank" rel="noopener">unpack</a>
+        <a href="https://github.com/overkazaf/qwen4-distill-frida17" target="_blank" rel="noopener">qwen4-distill-frida17</a>
+        <a href="https://github.com/overkazaf/cap" target="_blank" rel="noopener">cap</a>
+        <a href="https://github.com/overkazaf/re-agent" target="_blank" rel="noopener">re-agent</a>
+        <a href="https://github.com/overkazaf/Ponce4Ghidra" target="_blank" rel="noopener">Ponce4Ghidra</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var KEY = "d810g-theme";
+      var btn = document.getElementById("themeToggleBtn");
+      function apply(t) {
+        var resolved = t === "light" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", resolved);
+        try { localStorage.setItem(KEY, resolved); } catch (_) {}
+        if (btn) btn.textContent = resolved === "dark" ? "☀ Light" : "☾ Dark";
+      }
+      try { apply(localStorage.getItem(KEY) || "dark"); } catch (_) { apply("dark"); }
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var cur = document.documentElement.getAttribute("data-theme") || "dark";
+          apply(cur === "dark" ? "light" : "dark");
+        });
+      }
+
+      // Route language switch button to exact subpage counterpart
+      var langBtn = document.getElementById("langSwitchBtn");
+      if (langBtn) {
+        var base = "{{ site.baseurl }}";
+        var path = window.location.pathname;
+        if (path.indexOf(base + "/cn/") === 0) {
+          langBtn.href = base + "/" + path.slice((base + "/cn/").length);
+        } else if (path === base + "/cn") {
+          langBtn.href = base + "/";
+        } else if (path.indexOf(base + "/") === 0) {
+          langBtn.href = base + "/cn/" + path.slice((base + "/").length);
+        }
+      }
+
+      // Wrap tables for horizontal responsiveness
+      document.querySelectorAll(".markdown-body table").forEach(function (tbl) {
+        if (tbl.parentElement && tbl.parentElement.classList.contains("table-scroll")) return;
+        var wrap = document.createElement("div");
+        wrap.className = "table-scroll";
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+      });
+
+      // Add one-click Copy buttons to code blocks
+      document.querySelectorAll(".markdown-body pre").forEach(function (pre) {
+        var wrap = document.createElement("div");
+        wrap.className = "code-wrap";
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+        var cbtn = document.createElement("button");
+        cbtn.type = "button";
+        cbtn.className = "copy-btn";
+        cbtn.textContent = "Copy";
+        cbtn.addEventListener("click", function () {
+          var txt = pre.innerText || pre.textContent || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt.trim()).then(function () {
+              cbtn.textContent = "Copied!";
+              setTimeout(function () { cbtn.textContent = "Copy"; }, 1600);
+            });
+          }
+        });
+        wrap.appendChild(cbtn);
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -20,10 +20,12 @@ title: MBA 表达式化简
 
 | 文件 | 规则数 | 描述 |
 |------|--------|------|
-| `mba_basic.json` | 10 | XOR、AND、OR、加法恒等式 |
-| `mba_hackers_delight.json` | 25 | 位运算技巧：abs、min、max、De Morgan |
-| `mba_ollvm.json` | 15 | OLLVM 特有的替换模式 |
+| `mba_basic.json` | 7 | XOR、AND、OR、加法恒等式 |
+| `mba_hackers_delight.json` | 16 | 位运算技巧：abs、min、max、De Morgan |
+| `mba_ollvm.json` | 10 | OLLVM 特有的替换模式 |
 | `mba_constant_folding.json` | 10 | 代数恒等式：零/一/自身 |
+| `mba_advanced.json` | 28 | 嵌套、多变量与复合高阶 MBA 模式 |
+| `mba_chains.json` | 25 | 面向多轮深度不动点收敛的链式变换规则 |
 
 ## 多轮深度化简
 

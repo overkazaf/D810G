@@ -16,8 +16,9 @@ title: 多轮反混淆管线
 2. deflat_tigress  — Tigress CFF 平坦化还原
 3. bcf             — 伪控制流移除
 4. opaque          — 不透明谓词消除
-5. dce             — 死代码消除
-6. strings         — 字符串解密
+5. mba             — MBA 混合布尔算术化简（96 条 Z3 验证规则）
+6. dce             — 死代码消除
+7. strings         — 字符串解密
 ```
 
 ## 不动点迭代

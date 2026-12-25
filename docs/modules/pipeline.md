@@ -16,8 +16,9 @@ The pipeline chains all analysis passes and iterates until no more changes are m
 2. deflat_tigress  — Tigress CFF deflattening
 3. bcf             — Bogus control flow removal
 4. opaque          — Opaque predicate elimination
-5. dce             — Dead code elimination
-6. strings         — String decryption
+5. mba             — MBA expression simplification (96 Z3-verified rules)
+6. dce             — Dead code elimination
+7. strings         — String decryption
 ```
 
 ## Fixpoint Iteration
